@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รดน้ำดำหัวออนไลน์ สพป.พิษณุโลก เขต 3</title>
+    <style>
+        @import url('https://googleapis.com');
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            /* รูปพื้นหลัง */
+            background-image: url('https://i.ibb.co/B28HDx6n/1.png'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 25px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 400px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 { color: #007c91; font-size: 24px; margin-bottom: 20px; }
+
+        .selection-area {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .avatar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 140px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid white;
+            cursor: pointer;
+            transition: 0.3s;
+            object-fit: cover;
+            background: #fff;
+            margin-bottom: 8px;
+        }
+
+        .avatar.active {
+            border-color: #00bcd4;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(0,188,212,0.4);
+        }
+
+        .stage {
+            position: relative;
+            height: 320px;
+            background: rgba(240, 251, 252, 0.5);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            border: 1px solid #fff;
+        }
+
+        #person-img {
+            height: 280px;
+            width: auto;
+            z-index: 1;
+        }
+
+        #bowl {
+            width: 90px;
+            position: absolute;
+            top: 20px;
+            right: 60px;
+            z-index: 3;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .pouring-bowl {
+            transform: rotate(-45deg) translate(-50px, 30px);
+        }
+
+        #water-stream {
+            position: absolute;
+            top: 70px;
+            left: 46%;
+            width: 45px;
+            display: none;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .water-flow {
+            display: block !important;
+            animation: waterFlow 0.8s infinite linear;
+        }
+
+        @keyframes waterFlow {
+            0% { transform: translateY(0) scaleY(0.5); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(150px) scaleY(1.2); opacity: 0; }
+        }
+
+        button {
+            background: #00bcd4;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,188,212,0.3);
+        }
+
+        button:hover { background: #0097a7; transform: translateY(-2px); }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+
+        #message {
+            margin-top: 15px;
+            min-height: 55px;
+            color: #333;
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>💦 รดน้ำดำหัวออนไลน์</h1>
+
+        <div class="selection-area">
+            <div class="avatar-wrapper">
+                <!-- รูป ผอ. (ลิงก์ใหม่) -->
+                <img class="avatar active" src="https://i.ibb.co/S48J98Bv/285842.jpg" onclick="selectPerson(this, 'https://i.ibb.co/S48J98Bv/285842.jpg', 'ผอ.สพป.พิษณุโลก เขต 3')">
+                <span>ผอ.สพป.พษ.3</span>
+            </div>
+            <div class="avatar-wrapper">
+                <!-- รูป รอง ผอ. -->
+                <img class="avatar" src="https://i.ibb.co/VcDjt3ND/4.png" onclick="selectPerson(this, 'https://i.ibb.co/VcDjt3ND/4.png', 'รอง ผอ.สพป.พิษณุโลก เขต 3')">
+                <span>รอง ผอ.สพป.พษ.3</span>
+            </div>
+        </div>
+
+        <div class="stage">
+            <img id="bowl" src="https://i.ibb.co/JWSw3cpX/2.png" alt="ขันน้ำ">
+            <img id="water-stream" src="https://i.ibb.co/1GDFgdFK/5.png" alt="สายน้ำ">
+            <img id="person-img" src="https://i.ibb.co/S48J98Bv/285842.jpg" alt="ผู้ใหญ่">
+        </div>
+
+        <button id="pour-btn" onclick="startPouring()">กดเพื่อรดน้ำขอพร</button>
+        <div id="message">เลือกผู้ใหญ่ที่ต้องการรดน้ำด้านบนครับ</div>
+    </div>
+
+    <script>
+        let currentElder = "ผอ.สพป.พิษณุโลก เขต 3";
+
+        function selectPerson(element, fullImg, name) {
+            document.getElementById('person-img').src = fullImg;
+            currentElder = name;
+            const avatars = document.querySelectorAll('.avatar');
+            avatars.forEach(av => av.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('message').innerText = "เลือก " + name + " แล้ว";
+        }
+
+        function startPouring() {
+            const bowl = document.getElementById('bowl');
+            const water = document.getElementById('water-stream');
+            const btn = document.getElementById('pour-btn');
+            const msg = document.getElementById('message');
+
+            btn.disabled = true;
+            bowl.classList.add('pouring-bowl');
+            water.classList.add('water-flow');
+            msg.innerText = "กำลังรับพรจาก " + currentElder + "...";
+
+            setTimeout(() => {
+                bowl.classList.remove('pouring-bowl');
+                water.classList.remove('water-flow');
+                btn.disabled = false;
+
+                const blessings = [
+                    "ขอให้สุขภาพแข็งแรง มีความสุขมากๆ นะลูก ✨",
+                    "ขอให้เจริญรุ่งเรือง คิดหวังสิ่งใดสมปรารถนา 🙏",
+                    "ขอให้ร่ำรวยเงินทอง เย็นกายเย็นใจตลอดปีนะ 💰",
+                    "เป็นเด็กดี เป็นที่รักของทุกคนตลอดไปนะ 💖",
+                    "ขอให้ประสบความสำเร็จในหน้าที่การงานจ้ะ 😊"
+                ];
+                
+                const randomIdx = Math.floor(Math.random() * blessings.length);
+                msg.innerHTML = `<span style="color:#007c91">${currentElder} ให้พร:</span><br>${blessings[randomIdx]}`;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
